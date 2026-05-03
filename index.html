@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxten — Dealer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1219;
+    --bg3: #111820;
+    --border: rgba(255,255,255,0.07);
+    --border-glow: rgba(0,210,255,0.25);
+    --accent: #00d2ff;
+    --accent2: #0066ff;
+    --accent-dim: rgba(0,210,255,0.12);
+    --accent-glow: rgba(0,210,255,0.06);
+    --green: #00e5a0;
+    --green-dim: rgba(0,229,160,0.12);
+    --red: #ff4466;
+    --red-dim: rgba(255,68,102,0.12);
+    --yellow: #ffcc00;
+    --yellow-dim: rgba(255,204,0,0.12);
+    --text: #e8f0f8;
+    --text2: #7a8fa8;
+    --text3: #3d5166;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -100px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(0,210,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+    padding: 0 0 24px;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .dealer-badge {
+    margin: 16px 16px 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .dealer-badge-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 3px;
+  }
+
+  .dealer-badge-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .nav-section {
+    padding: 8px 0;
+    flex: 1;
+  }
+
+  .nav-label {
+    padding: 12px 20px 6px;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    color: var(--text2);
+    font-size: 13.5px;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon {
+    width: 16px;
+    text-align: center;
+    font-size: 15px;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .nav-badge.green {
+    background: var(--green);
+    color: #000;
+  }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .plan-card {
+    background: linear-gradient(135deg, rgba(0,102,255,0.15), rgba(0,210,255,0.08));
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .plan-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .plan-desc {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,12,16,0.8);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .page-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--green);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+
+  /* ── CONTENT ── */
+  .content {
+    padding: 28px 32px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    padding: 10px 18px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── STAT CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--border-glow);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 0 12px 0 80px;
+    opacity: 0.08;
+  }
+
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.yellow::before { background: var(--yellow); }
+  .stat-card.red::before { background: var(--red); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-card.blue .stat-value { color: var(--accent); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.yellow .stat-value { color: var(--yellow); }
+  .stat-card.red .stat-value { color: var(--red); }
+
+  .stat-change {
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* ── TWO-COL LAYOUT ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .panel-action {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── CALL TABLE ── */
+  .call-table {
+    width: 100%;
+  }
+
+  .call-row {
+    display: grid;
+    grid-template-columns: 140px 80px 100px 80px 1fr 100px;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    gap: 12px;
+  }
+
+  .call-row:hover { background: rgba(255,255,255,0.02); }
+  .call-row:last-child { border-bottom: none; }
+
+  .call-row-header {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 140px 80px 100px 80px 1fr 100px;
+    gap: 12px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .pill.success { background: var(--green-dim); color: var(--green); }
+  .pill.fail { background: var(--red-dim); color: var(--red); }
+  .pill.neutral { background: rgba(255,255,255,0.06); color: var(--text2); }
+  .pill.warning { background: var(--yellow-dim); color: var(--yellow); }
+  .pill.inbound { background: rgba(0,102,255,0.12); color: #5599ff; }
+  .pill.outbound { background: rgba(0,210,255,0.10); color: var(--accent); }
+
+  .call-phone {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .call-duration {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .call-cost {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .call-summary-text {
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── ACTIVITY FEED ── */
+  .activity-feed {
+    padding: 8px 0;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .activity-icon.green { background: var(--green-dim); }
+  .activity-icon.red { background: var(--red-dim); }
+  .activity-icon.yellow { background: var(--yellow-dim); }
+  .activity-icon.blue { background: var(--accent-dim); }
+
+  .activity-content { flex: 1; }
+
+  .activity-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .activity-meta {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── AGENT CONFIG PANEL ── */
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .config-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .config-label {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .config-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8fa8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .config-select:focus {
+    outline: none;
+    border-color: var(--border-glow);
+  }
+
+  .config-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  .config-input:focus {
+    outline: none;
+    border-color: var(--border-glow);
+  }
+
+  .config-textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.15s;
+    width: 100%;
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .config-textarea:focus {
+    outline: none;
+    border-color: var(--border-glow);
+  }
+
+  .config-full {
+    grid-column: 1 / -1;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-info { flex: 1; }
+
+  .toggle-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .toggle-desc {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .toggle {
+    width: 40px;
+    height: 22px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-left: 16px;
+  }
+
+  .toggle.on {
+    background: rgba(0,210,255,0.2);
+    border-color: var(--accent);
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: var(--text3);
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: all 0.2s;
+  }
+
+  .toggle.on::after {
+    background: var(--accent);
+    left: 20px;
+  }
+
+  /* ── CHART AREA ── */
+  .chart-area {
+    padding: 20px;
+    height: 180px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: opacity 0.2s;
+    position: relative;
+    min-height: 4px;
+  }
+
+  .chart-bar:hover { opacity: 0.8; }
+
+  .chart-bar.success-bar {
+    background: linear-gradient(180deg, var(--green), rgba(0,229,160,0.4));
+  }
+
+  .chart-bar.fail-bar {
+    background: linear-gradient(180deg, rgba(255,68,102,0.6), rgba(255,68,102,0.2));
+  }
+
+  .chart-label {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    padding: 0 20px 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  /* ── KNOWLEDGE BASE ── */
+  .kb-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .kb-item:last-child { border-bottom: none; }
+
+  .kb-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent-dim);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .kb-q {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .kb-a {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .kb-edit {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 4px 8px;
+    border: 1px solid var(--border-glow);
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .kb-edit:hover { background: var(--accent-dim); }
+
+  /* ── ESCALATION LIST ── */
+  .esc-item {
+    display: grid;
+    grid-template-columns: 1fr 120px 90px 80px;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .esc-item:last-child { border-bottom: none; }
+
+  .esc-header {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 120px 90px 80px;
+    gap: 12px;
+  }
+
+  .esc-name {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .esc-vehicle {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .esc-time {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── PAGE SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── PRICING TABLE (billing tab) ── */
+  .billing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .billing-stat {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .billing-stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .billing-stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .billing-stat-sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  .invoice-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 100px 80px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .invoice-row-header {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 100px 100px 80px;
+    gap: 12px;
+  }
+
+  /* animations */
+  .fade-in {
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .counter {
+    display: inline-block;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--text3); border-radius: 3px; }
+
+  /* section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .range-picker {
+    display: flex;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .range-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+
+  .range-btn:last-child { border-right: none; }
+  .range-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .range-btn:hover:not(.active) {
+    background: rgba(255,255,255,0.03);
+    color: var(--text);
+  }
+
+  .save-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, rgba(0,102,255,0.1), rgba(0,210,255,0.05));
+    border-top: 1px solid var(--border-glow);
+  }
+
+  .save-note {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .save-note strong {
+    color: var(--yellow);
+  }
+
+  /* Notification dot */
+  .notif-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    position: absolute;
+    top: 8px;
+    right: 16px;
+  }
+
+  /* ── NOTIFICATION BELL ── */
+  .notif-bell {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .notif-bell:hover {
+    border-color: var(--border-glow);
+    color: var(--text);
+  }
+
+  .notif-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 600;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notif-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 300px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    z-index: 200;
+    overflow: hidden;
+  }
+
+  .notif-dropdown.open { display: block; animation: fadeIn 0.15s ease; }
+
+  .notif-header {
+    padding: 12px 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+
+  .notif-item:hover { background: rgba(255,255,255,0.02); }
+  .notif-item.unread { background: rgba(0,102,255,0.04); }
+
+  .notif-item-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .notif-item-dot.red { background: var(--red); }
+  .notif-item-dot.yellow { background: var(--yellow); }
+
+  .notif-item-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .notif-item-time {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .notif-footer {
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    transition: background 0.1s;
+  }
+
+  .notif-footer:hover { background: var(--accent-dim); }
+
+  /* ── LIVE CALL MONITOR ── */
+  .live-monitor {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .live-monitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(0,229,160,0.04), transparent);
+  }
+
+  .live-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  .live-calls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+
+  .live-call-item {
+    padding: 14px 20px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .live-call-item:nth-child(even) { border-right: none; }
+  .live-call-item:last-child, .live-call-item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
+
+  .live-call-avatar {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .live-call-info { flex: 1; min-width: 0; }
+
+  .live-call-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .live-call-detail {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .live-call-timer {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ── REPAIR ORDERS TABLE ── */
+  .ro-table { width: 100%; }
+
+  .ro-row {
+    display: grid;
+    grid-template-columns: 40px 160px 130px 1fr 110px 100px 90px;
+    align-items: center;
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .ro-row:hover { background: rgba(255,255,255,0.02); }
+  .ro-row:last-child { border-bottom: none; }
+
+  .ro-row-header {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 40px 160px 130px 1fr 110px 100px 90px;
+    gap: 12px;
+  }
+
+  .ro-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .ro-name {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .ro-vehicle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .ro-service {
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── OUTCOME BREAKDOWN DONUT ── */
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 20px;
+  }
+
+  .outcome-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .outcome-item:hover { border-color: var(--border-glow); }
+
+  .outcome-label {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .outcome-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .outcome-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .outcome-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* ── SEARCH BAR ── */
+  .search-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 12px 8px 34px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    width: 220px;
+    transition: border-color 0.15s, width 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233d5166' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 10px center;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--border-glow);
+    width: 260px;
+  }
+
+  /* ── CHART STACKED BARS ── */
+  .chart-bar-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    height: calc(100% - 28px);
+    justify-content: flex-end;
+  }
+
+  /* ── CALL ROW EXPANDABLE ── */
+  .call-row-detail {
+    display: none;
+    background: rgba(0,210,255,0.03);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px 12px 52px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .call-row-detail.open { display: block; animation: fadeIn 0.15s ease; }
+
+  .call-row.expanded { background: rgba(0,210,255,0.03); }
+
+  /* ── GREETING UPDATED ── */
+  .greeting-time { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">V</div>
+    <div class="logo-text">Vox<span>ten</span></div>
+  </div>
+
+  <div class="dealer-badge">
+    <div class="dealer-badge-label">Active Dealer</div>
+    <div class="dealer-badge-name">Maple Ridge Auto Group</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showSection('dashboard', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('repairs', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span> Repair Orders
+      <span class="nav-badge green">7 ready</span>
+    </div>
+    <div class="nav-item" onclick="showSection('calls', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.93-.93a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span> Call Logs
+      <span class="nav-badge green">2 live</span>
+    </div>
+    <div class="nav-item" onclick="showSection('escalations', this)" style="position:relative">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Escalations
+      <span class="nav-badge">3</span>
+    </div>
+
+    <div class="nav-label">Agent Config</div>
+    <div class="nav-item" onclick="showSection('agent', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M4.93 4.93l1.41 1.41"/><path d="M19.07 19.07l-1.41-1.41"/><path d="M4.93 19.07l1.41-1.41"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg></span> Voice Agent
+    </div>
+    <div class="nav-item" onclick="showSection('knowledge', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> Knowledge Base
+    </div>
+
+    <div class="nav-label">Account</div>
+    <div class="nav-item" onclick="showSection('billing', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span> Usage & Billing
+    </div>
+    <div class="nav-item" onclick="showSection('settings', this)">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span> Settings
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="plan-card">
+      <div class="plan-name">Growth Plan</div>
+      <div class="plan-desc">500 calls/mo included<br>Per-call billing above limit</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-subtitle" id="page-subtitle">Today · April 28, 2026</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        All Systems Active
+      </div>
+      <div class="notif-bell" id="notifBell" onclick="toggleNotifDropdown()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-count">3</div>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-header">Notifications</div>
+          <div class="notif-item unread">
+            <div class="notif-item-dot red"></div>
+            <div>
+              <div class="notif-item-title">Escalation — James Kowalski</div>
+              <div class="notif-item-time">Max attempts reached · 18 min ago</div>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-item-dot yellow"></div>
+            <div>
+              <div class="notif-item-title">Wrong number — RO #8821</div>
+              <div class="notif-item-time">Contact info needs update · 31 min ago</div>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-item-dot red"></div>
+            <div>
+              <div class="notif-item-title">Escalation — Priya Sharma</div>
+              <div class="notif-item-time">Max attempts reached · 1 hr ago</div>
+            </div>
+          </div>
+          <div class="notif-footer" onclick="showSection('escalations', document.querySelector('[onclick*=escalations]'))">View all escalations →</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="display:flex;align-items:center;gap:6px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        Support
+      </button>
+      <button class="btn btn-primary" style="display:flex;align-items:center;gap:6px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Workflow
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <section class="section active fade-in" id="section-dashboard">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Good afternoon, Maple Ridge 👋</div>
+          <div class="section-sub">Here's what Voxten has been doing for you today.</div>
+        </div>
+        <div class="range-picker">
+          <div class="range-btn active">Today</div>
+          <div class="range-btn">7D</div>
+          <div class="range-btn">30D</div>
+          <div class="range-btn">All</div>
+        </div>
+      </div>
+
+      <!-- Live Call Monitor -->
+      <div class="live-monitor">
+        <div class="live-monitor-header">
+          <div class="live-label">
+            <div class="live-dot"></div>
+            2 Active Calls Right Now
+          </div>
+          <div style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace">Live · updates automatically</div>
+        </div>
+        <div class="live-calls-grid">
+          <div class="live-call-item">
+            <div class="live-call-avatar">ST</div>
+            <div class="live-call-info">
+              <div class="live-call-name">Sarah Thompson</div>
+              <div class="live-call-detail">↑ Outbound · 2019 Honda Civic · Vehicle ready</div>
+            </div>
+            <div class="live-call-timer" id="timer1">0:42</div>
+          </div>
+          <div class="live-call-item">
+            <div class="live-call-avatar" style="background:linear-gradient(135deg,#5566ff,#8855ff)">MJ</div>
+            <div class="live-call-info">
+              <div class="live-call-name">Marcus Johnson</div>
+              <div class="live-call-detail">↓ Inbound · Booking appointment · Oil change</div>
+            </div>
+            <div class="live-call-timer" id="timer2">1:18</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">Calls Today</div>
+          <div class="stat-value counter-anim" data-target="38">0</div>
+          <div class="stat-change up">↑ 12 vs yesterday</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Successful</div>
+          <div class="stat-value counter-anim" data-target="24">0</div>
+          <div class="stat-change up">↑ 63% success rate</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Escalated</div>
+          <div class="stat-value counter-anim" data-target="3">0</div>
+          <div class="stat-change">Needs human follow-up</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Wrong Numbers</div>
+          <div class="stat-value counter-anim" data-target="4">0</div>
+          <div class="stat-change down">↓ Update contacts in PBS</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Chart Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Call Volume — Last 7 Days</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="chart-legend" style="padding:0;margin:0">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Successful</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Failed</div>
+              </div>
+              <div class="panel-action">Export →</div>
+            </div>
+          </div>
+          <div class="chart-area" style="height:200px">
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:8%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:47%"></div>
+              </div>
+              <div class="chart-label">Mon</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:12%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:58%"></div>
+              </div>
+              <div class="chart-label">Tue</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:6%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:39%"></div>
+              </div>
+              <div class="chart-label">Wed</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:15%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:70%"></div>
+              </div>
+              <div class="chart-label">Thu</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:10%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:50%"></div>
+              </div>
+              <div class="chart-label">Fri</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:5%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:30%"></div>
+              </div>
+              <div class="chart-label">Sat</div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div style="width:100%;display:flex;flex-direction:column;gap:2px;align-items:center;height:100%;justify-content:flex-end">
+                <div class="chart-bar fail-bar" style="width:100%;height:11%"></div>
+                <div class="chart-bar success-bar" style="width:100%;height:52%"></div>
+              </div>
+              <div class="chart-label">Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: outcome breakdown + activity feed -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <!-- Outcome breakdown -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Today's Outcomes</div>
+            </div>
+            <div class="outcome-grid">
+              <div class="outcome-item">
+                <div class="outcome-label">Delivered</div>
+                <div class="outcome-val" style="color:var(--green)">24</div>
+                <div class="outcome-bar"><div class="outcome-bar-fill" style="width:63%;background:var(--green)"></div></div>
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-label">Voicemail</div>
+                <div class="outcome-val" style="color:var(--text2)">7</div>
+                <div class="outcome-bar"><div class="outcome-bar-fill" style="width:18%;background:var(--text2)"></div></div>
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-label">Escalated</div>
+                <div class="outcome-val" style="color:var(--red)">3</div>
+                <div class="outcome-bar"><div class="outcome-bar-fill" style="width:8%;background:var(--red)"></div></div>
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-label">Wrong #</div>
+                <div class="outcome-val" style="color:var(--yellow)">4</div>
+                <div class="outcome-bar"><div class="outcome-bar-fill" style="width:11%;background:var(--yellow)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity Feed -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Live Activity</div>
+              <div class="panel-action">View all →</div>
+            </div>
+            <div class="activity-feed">
+              <div class="activity-item">
+                <div class="activity-icon green">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-title">Sarah T. notified — vehicle ready</div>
+                  <div class="activity-meta">2019 Honda Civic · 2 min ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon blue">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5599ff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.93-.93a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-title">Inbound: appointment booked</div>
+                  <div class="activity-meta">Oil change · Thu May 1, 9:00 AM · 5 min ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon red">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-title">Escalation — max attempts reached</div>
+                  <div class="activity-meta">James K. · 2022 F-150 · 18 min ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon yellow">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-title">Wrong number — escalation sent</div>
+                  <div class="activity-meta">RO #8821 · 647-555-xxxx · 31 min ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon green">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-title">Appointment rescheduled via AI</div>
+                  <div class="activity-meta">Maria L. · from Apr 29 → May 2 · 44 min ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── REPAIR ORDERS ─── -->
+    <section class="section fade-in" id="section-repairs">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Repair Orders</div>
+          <div class="section-sub">Vehicles ready for pickup — synced from PBS every 20 seconds</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="search-input" placeholder="Search customer or RO #..." />
+          <select class="config-select" style="width:150px">
+            <option>All statuses</option>
+            <option>Ready — calling</option>
+            <option>Pending retry</option>
+            <option>Completed</option>
+            <option>Escalated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Active ROs</div>
+          <div class="stat-value" style="font-size:26px">14</div>
+          <div class="stat-change">in Voxten state</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Ready to Call</div>
+          <div class="stat-value" style="font-size:26px">7</div>
+          <div class="stat-change up">queued</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Pending Retry</div>
+          <div class="stat-value" style="font-size:26px">3</div>
+          <div class="stat-change">voicemail / no answer</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Completed Today</div>
+          <div class="stat-value" style="font-size:26px">21</div>
+          <div class="stat-change up">↑ notified</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Escalated</div>
+          <div class="stat-value" style="font-size:26px">3</div>
+          <div class="stat-change down">needs human</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Active Repair Orders</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;display:flex;align-items:center;gap:5px">
+              <div style="width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite"></div>
+              PBS sync: 8 sec ago
+            </div>
+            <div class="panel-action">Export CSV →</div>
+          </div>
+        </div>
+        <div class="ro-row-header">
+          <span>RO #</span>
+          <span>Customer</span>
+          <span>Vehicle</span>
+          <span>Service</span>
+          <span>Call Status</span>
+          <span>Attempts</span>
+          <span>Last Outcome</span>
+        </div>
+        <!-- Ready rows -->
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9042</span>
+          <div><div class="ro-name">Sarah Thompson</div><div style="font-size:11px;color:var(--text2)">647-291-XXXX</div></div>
+          <span class="ro-vehicle">2019 Honda Civic</span>
+          <span class="ro-service">Full brake service + rotor replacement</span>
+          <span><div class="pill success">● Calling</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">1 / 3</span>
+          <span><div class="pill neutral">seeded</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9039</span>
+          <div><div class="ro-name">Derek Okafor</div><div style="font-size:11px;color:var(--text2)">416-774-XXXX</div></div>
+          <span class="ro-vehicle">2021 Toyota Camry</span>
+          <span class="ro-service">Oil change + tire rotation</span>
+          <span><div class="pill success">● Calling</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">1 / 3</span>
+          <span><div class="pill neutral">seeded</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9035</span>
+          <div><div class="ro-name">Linda Park</div><div style="font-size:11px;color:var(--text2)">905-441-XXXX</div></div>
+          <span class="ro-vehicle">2020 Mazda CX-5</span>
+          <span class="ro-service">Transmission fluid flush</span>
+          <span><div class="pill warning">↺ Retry</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">2 / 3</span>
+          <span><div class="pill warning">voicemail</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9031</span>
+          <div><div class="ro-name">Tom Reeves</div><div style="font-size:11px;color:var(--text2)">647-882-XXXX</div></div>
+          <span class="ro-vehicle">2018 Ford Escape</span>
+          <span class="ro-service">Battery + alternator check</span>
+          <span><div class="pill success">● Calling</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">1 / 3</span>
+          <span><div class="pill neutral">seeded</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9028</span>
+          <div><div class="ro-name">James Kowalski</div><div style="font-size:11px;color:var(--text2)">647-521-XXXX</div></div>
+          <span class="ro-vehicle">2022 Ford F-150</span>
+          <span class="ro-service">Suspension + wheel alignment</span>
+          <span><div class="pill fail">⚑ Escalated</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--red)">3 / 3</span>
+          <span><div class="pill fail">dial_no_answer</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9024</span>
+          <div><div class="ro-name">Priya Sharma</div><div style="font-size:11px;color:var(--text2)">416-892-XXXX</div></div>
+          <span class="ro-vehicle">2021 Toyota RAV4</span>
+          <span class="ro-service">AC recharge + cabin filter</span>
+          <span><div class="pill fail">⚑ Escalated</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--red)">3 / 3</span>
+          <span><div class="pill fail">voicemail_reached</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#8821</span>
+          <div><div class="ro-name">RO #8821 — Unknown</div><div style="font-size:11px;color:var(--text2)">647-555-XXXX</div></div>
+          <span class="ro-vehicle">2020 Honda Civic</span>
+          <span class="ro-service">Engine diagnostic</span>
+          <span><div class="pill warning">✕ Wrong #</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">1 / 3</span>
+          <span><div class="pill warning">wrong_person</div></span>
+        </div>
+        <div class="ro-row" onclick="toggleRODetail(this)">
+          <span class="ro-id">#9018</span>
+          <div><div class="ro-name">Maria Lefebvre</div><div style="font-size:11px;color:var(--text2)">905-336-XXXX</div></div>
+          <span class="ro-vehicle">2017 Hyundai Tucson</span>
+          <span class="ro-service">Coolant flush + thermostat</span>
+          <span><div class="pill" style="background:rgba(0,229,160,0.08);color:#6ee8c0">✓ Completed</div></span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">1 / 3</span>
+          <span><div class="pill success">agent_hangup</div></span>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid var(--border);text-align:center">
+          <span style="font-size:12px;color:var(--text2)">Showing 8 of 14 active ROs · <span style="color:var(--accent);cursor:pointer">Load all</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CALL LOGS ─── -->
+    <section class="section fade-in" id="section-calls">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Call Logs</div>
+          <div class="section-sub">All inbound and outbound calls · Today</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <input class="search-input" placeholder="Search calls..." />
+          <select class="config-select" style="width:140px">
+            <option>All calls</option>
+            <option>Inbound only</option>
+            <option>Outbound only</option>
+          </select>
+          <button class="btn btn-ghost" style="display:flex;align-items:center;gap:6px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="call-row-header">
+          <span>Time</span>
+          <span>Direction</span>
+          <span>Duration</span>
+          <span>Cost</span>
+          <span>Summary</span>
+          <span>Outcome</span>
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">5:07 PM · Today</span>
+          <span><div class="pill inbound">↓ Inbound</div></span>
+          <span class="call-duration">3:33</span>
+          <span class="call-cost">$0.531</span>
+          <span class="call-summary-text">Customer calling about appointment reschedule</span>
+          <span><div class="pill success">● Successful</div></span>
+        </div>
+        <div class="call-row-detail">
+          <strong style="color:var(--text)">Maria Lefebvre</strong> called in to reschedule her appointment from Apr 29 to May 2. AI confirmed the new slot and sent a confirmation. Sentiment: <span style="color:var(--green)">Positive</span>. RO linked: #9018.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">3:18 PM · Today</span>
+          <span><div class="pill inbound">↓ Inbound</div></span>
+          <span class="call-duration">1:38</span>
+          <span class="call-cost">$0.239</span>
+          <span class="call-summary-text">New appointment booking — brake service</span>
+          <span><div class="pill success">● Successful</div></span>
+        </div>
+        <div class="call-row-detail">
+          New customer booked a brake service appointment for Thu May 1 at 10:30 AM. No existing record in PBS — new customer entry created. Sentiment: <span style="color:var(--green)">Positive</span>.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">3:01 PM · Today</span>
+          <span><div class="pill outbound">↑ Outbound</div></span>
+          <span class="call-duration">0:11</span>
+          <span class="call-cost">$0.024</span>
+          <span class="call-summary-text">Wrong person answered</span>
+          <span><div class="pill fail">✕ Escalated</div></span>
+        </div>
+        <div class="call-row-detail">
+          RO #8821 — outbound call answered by unrelated person. <strong style="color:var(--text)">wrong_person = true</strong> extracted from post-call analysis. Escalation email sent to service@mapleridgeauto.ca. Status set to <span style="color:var(--yellow)">completed (wrong_person)</span>.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">3:00 PM · Today</span>
+          <span><div class="pill outbound">↑ Outbound</div></span>
+          <span class="call-duration">0:19</span>
+          <span class="call-cost">$0.041</span>
+          <span class="call-summary-text">Vehicle ready notification delivered</span>
+          <span><div class="pill success">● Successful</div></span>
+        </div>
+        <div class="call-row-detail">
+          RO #9018 — Maria Lefebvre confirmed identity, full pickup message delivered. <strong style="color:var(--text)">call_successful = true</strong>. Disconnection reason: agent_hangup. Status: <span style="color:var(--green)">completed</span>.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">2:49 PM · Today</span>
+          <span><div class="pill outbound">↑ Outbound</div></span>
+          <span class="call-duration">2:20</span>
+          <span class="call-cost">$0.276</span>
+          <span class="call-summary-text">Customer asked about courtesy car availability</span>
+          <span><div class="pill success">● Successful</div></span>
+        </div>
+        <div class="call-row-detail">
+          Customer asked the inbound agent about loaner vehicles. AI answered using Knowledge Base entry. Appointment created for vehicle pickup. Sentiment: <span style="color:var(--green)">Satisfied</span>.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">2:45 PM · Today</span>
+          <span><div class="pill outbound">↑ Outbound</div></span>
+          <span class="call-duration">0:22</span>
+          <span class="call-cost">$0.047</span>
+          <span class="call-summary-text">Voicemail — scheduled retry</span>
+          <span><div class="pill warning">↺ Retry</div></span>
+        </div>
+        <div class="call-row-detail">
+          RO #9035 — Linda Park's number went to voicemail. <strong style="color:var(--text)">in_voicemail = true</strong>. Attempt 1 of 3. Next retry scheduled in 1 hour. Status: <span style="color:var(--yellow)">pending_retry</span>.
+        </div>
+        <div class="call-row" onclick="toggleCallDetail(this)">
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">2:38 PM · Today</span>
+          <span><div class="pill outbound">↑ Outbound</div></span>
+          <span class="call-duration">0:21</span>
+          <span class="call-cost">$0.045</span>
+          <span class="call-summary-text">Vehicle pickup confirmed successfully</span>
+          <span><div class="pill success">● Successful</div></span>
+        </div>
+        <div class="call-row-detail">
+          RO #9039 — Derek Okafor confirmed identity and received full pickup notification. Status: <span style="color:var(--green)">completed</span>. Call duration: 21 seconds.
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ESCALATIONS ─── -->
+    <section class="section fade-in" id="section-escalations">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Escalations</div>
+          <div class="section-sub">3 records needing human follow-up</div>
+        </div>
+        <button class="btn btn-primary">Mark All Resolved</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center">
+          <div style="width:8px;height:8px;background:var(--red);border-radius:50%"></div>
+          <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">Max Attempts Reached</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--text2)">2 records</span>
+        </div>
+        <div class="esc-header">
+          <span>Customer</span><span>Vehicle</span><span>Attempts</span><span>Action</span>
+        </div>
+        <div class="esc-item">
+          <div>
+            <div class="esc-name">James Kowalski</div>
+            <div class="esc-vehicle">647-521-XXXX</div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">2022 F-150</div>
+          <div><span class="pill fail">3 / 3</span></div>
+          <div><button class="btn btn-ghost" style="font-size:11px;padding:6px 10px">Call Now</button></div>
+        </div>
+        <div class="esc-item">
+          <div>
+            <div class="esc-name">Priya Sharma</div>
+            <div class="esc-vehicle">416-892-XXXX</div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">2021 RAV4</div>
+          <div><span class="pill fail">3 / 3</span></div>
+          <div><button class="btn btn-ghost" style="font-size:11px;padding:6px 10px">Call Now</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center">
+          <div style="width:8px;height:8px;background:var(--yellow);border-radius:50%"></div>
+          <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">Wrong Contact Info</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--text2)">1 record</span>
+        </div>
+        <div class="esc-header">
+          <span>Customer</span><span>Vehicle</span><span>Status</span><span>Action</span>
+        </div>
+        <div class="esc-item">
+          <div>
+            <div class="esc-name">RO #8821 — Unknown</div>
+            <div class="esc-vehicle">647-555-XXXX</div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">2020 Civic</div>
+          <div><span class="pill warning">Wrong #</span></div>
+          <div><button class="btn btn-ghost" style="font-size:11px;padding:6px 10px">Update PBS</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── AGENT CONFIG ─── -->
+    <section class="section fade-in" id="section-agent">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Voice Agent Settings</div>
+          <div class="section-sub">Customize how your AI agent speaks and behaves</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="panel" style="margin-bottom:20px">
+            <div class="panel-header">
+              <div class="panel-title">Inbound Agent</div>
+              <div class="pill success" style="font-size:11px">● Active</div>
+            </div>
+            <div class="config-grid">
+              <div class="config-group">
+                <div class="config-label">Voice</div>
+                <select class="config-select">
+                  <option>Emma (Female, Neutral)</option>
+                  <option>James (Male, Neutral)</option>
+                  <option>Sophie (Female, Warm)</option>
+                  <option>Marcus (Male, Authoritative)</option>
+                </select>
+              </div>
+              <div class="config-group">
+                <div class="config-label">Language</div>
+                <select class="config-select">
+                  <option>English (CA)</option>
+                  <option>French (CA)</option>
+                  <option>Spanish</option>
+                  <option>Auto-detect</option>
+                </select>
+              </div>
+              <div class="config-group">
+                <div class="config-label">Tone</div>
+                <select class="config-select">
+                  <option>Professional & Friendly</option>
+                  <option>Formal</option>
+                  <option>Casual & Warm</option>
+                  <option>Concise & Direct</option>
+                </select>
+              </div>
+              <div class="config-group">
+                <div class="config-label">Speed</div>
+                <select class="config-select">
+                  <option>Normal (1.0x)</option>
+                  <option>Slightly Slower (0.9x)</option>
+                  <option>Slightly Faster (1.1x)</option>
+                </select>
+              </div>
+              <div class="config-group config-full">
+                <div class="config-label">Agent Name (how it introduces itself)</div>
+                <input class="config-input" type="text" value="Hi, I'm Alex from Maple Ridge Auto Group's service team." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom:20px">
+            <div class="panel-header">
+              <div class="panel-title">Outbound Agent</div>
+              <div class="pill success" style="font-size:11px">● Active</div>
+            </div>
+            <div class="config-grid">
+              <div class="config-group">
+                <div class="config-label">Max Retry Attempts</div>
+                <select class="config-select">
+                  <option>1 attempt</option>
+                  <option>2 attempts</option>
+                  <option selected>3 attempts</option>
+                  <option>4 attempts</option>
+                </select>
+              </div>
+              <div class="config-group">
+                <div class="config-label">Retry Delay</div>
+                <select class="config-select">
+                  <option>30 minutes</option>
+                  <option selected>1 hour</option>
+                  <option>2 hours</option>
+                  <option>4 hours</option>
+                </select>
+              </div>
+              <div class="config-group config-full">
+                <div class="config-label">Calling Hours</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <input class="config-input" type="text" value="8:00 AM" placeholder="Start time" />
+                  <input class="config-input" type="text" value="8:00 PM" placeholder="End time" />
+                </div>
+              </div>
+              <div class="config-group config-full">
+                <div class="config-label">Escalation Email</div>
+                <input class="config-input" type="email" value="service@mapleridgeauto.ca" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="grid-column:1/-1">
+          <div class="panel-header">
+            <div class="panel-title">Behaviour Toggles</div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Leave voicemail message</div>
+              <div class="toggle-desc">Agent will leave a voicemail when no answer is detected</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Ask to confirm identity before delivering message</div>
+              <div class="toggle-desc">Reduces wrong-person delivery errors</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Language auto-detection</div>
+              <div class="toggle-desc">Detects French or Spanish at the start of a call and switches accordingly</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">After-hours inbound handling</div>
+              <div class="toggle-desc">AI takes appointments and inquiries outside of business hours</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">SMS follow-up after successful call</div>
+              <div class="toggle-desc">Send a text confirmation after vehicle-ready notification</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="save-bar">
+            <div class="save-note"><strong>Unsaved changes</strong> · Click Save to apply to live agents</div>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── KNOWLEDGE BASE ─── -->
+    <section class="section fade-in" id="section-knowledge">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Knowledge Base</div>
+          <div class="section-sub">Answers your AI agent uses when customers ask dealership-specific questions</div>
+        </div>
+        <button class="btn btn-primary">+ Add Entry</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Dealership FAQ — Maple Ridge Auto Group</div>
+          <div class="panel-action">11 entries</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">🚗</div>
+          <div style="flex:1">
+            <div class="kb-q">Do you offer courtesy cars / loaners?</div>
+            <div class="kb-a">Yes, we have 3 courtesy vehicles available for repairs expected to take over 4 hours. Reservations recommended — ask your service advisor at drop-off.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">☕</div>
+          <div style="flex:1">
+            <div class="kb-q">Is there WiFi in the waiting area?</div>
+            <div class="kb-a">Yes, complimentary WiFi is available. Network: MapleRidge_Guest, password at the front desk. We also have coffee, snacks and a TV lounge.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">🕐</div>
+          <div style="flex:1">
+            <div class="kb-q">How long does an oil change take?</div>
+            <div class="kb-a">A standard oil change typically takes 45–60 minutes. If you're waiting on-site, we'll call you as soon as your vehicle is ready.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">💳</div>
+          <div style="flex:1">
+            <div class="kb-q">What payment methods do you accept?</div>
+            <div class="kb-a">We accept Visa, Mastercard, AMEX, debit, and cash. Financing options are available for larger repair bills — ask your service advisor.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">🅿️</div>
+          <div style="flex:1">
+            <div class="kb-q">Where do I drop off my vehicle?</div>
+            <div class="kb-a">Drive directly into our service bay on the north side of the building — signs will guide you. A service advisor will meet you at your vehicle.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div class="kb-item">
+          <div class="kb-icon">🔧</div>
+          <div style="flex:1">
+            <div class="kb-q">How long do brake repairs take?</div>
+            <div class="kb-a">Brake pad replacement typically takes 2–3 hours. A full brake job (pads, rotors, and fluid flush) can take up to 4 hours. Your advisor will confirm timing at drop-off.</div>
+          </div>
+          <div class="kb-edit">Edit</div>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid var(--border);text-align:center">
+          <span style="font-size:12px;color:var(--text2)">+ 5 more entries · <span style="color:var(--accent);cursor:pointer">Show all</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── BILLING ─── -->
+    <section class="section fade-in" id="section-billing">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Usage & Billing</div>
+          <div class="section-sub">April 2026 · Growth Plan</div>
+        </div>
+        <button class="btn btn-ghost">Download Invoice</button>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card blue">
+          <div class="stat-label">Calls This Month</div>
+          <div class="stat-value">312</div>
+          <div class="stat-change">of 500 included</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Appointments Booked</div>
+          <div class="stat-value">47</div>
+          <div class="stat-change up">by AI, no human needed</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Current Bill</div>
+          <div class="stat-value">$499</div>
+          <div class="stat-change">flat monthly · Growth</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Est. Revenue Saved</div>
+          <div class="stat-value">$21K</div>
+          <div class="stat-change up">in recovered RO value</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">This Month's Usage Breakdown</div>
+          </div>
+          <div class="billing-grid">
+            <div class="billing-stat">
+              <div class="billing-stat-label">Outbound Calls</div>
+              <div class="billing-stat-value">241</div>
+              <div class="billing-stat-sub">Vehicle-ready notifications</div>
+            </div>
+            <div class="billing-stat">
+              <div class="billing-stat-label">Inbound Calls</div>
+              <div class="billing-stat-value">71</div>
+              <div class="billing-stat-sub">Service dept. handled</div>
+            </div>
+            <div class="billing-stat">
+              <div class="billing-stat-label">Escalations Sent</div>
+              <div class="billing-stat-value">18</div>
+              <div class="billing-stat-sub">Human follow-up required</div>
+            </div>
+            <div class="billing-stat">
+              <div class="billing-stat-label">Avg. Latency</div>
+              <div class="billing-stat-value">1.4s</div>
+              <div class="billing-stat-sub">End-to-end response time</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Invoice History</div>
+          </div>
+          <div class="invoice-row-header">
+            <span>Period</span><span>Calls</span><span>Amount</span><span>Status</span>
+          </div>
+          <div class="invoice-row">
+            <span>Apr 2026</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">312</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">$499.00</span>
+            <span><div class="pill warning">Pending</div></span>
+          </div>
+          <div class="invoice-row">
+            <span>Mar 2026</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">487</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">$499.00</span>
+            <span><div class="pill success">Paid</div></span>
+          </div>
+          <div class="invoice-row">
+            <span>Feb 2026</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">390</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px">$499.00</span>
+            <span><div class="pill success">Paid</div></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SETTINGS ─── -->
+    <section class="section fade-in" id="section-settings">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Dealership Settings</div>
+          <div class="section-sub">Manage your dealership profile and integrations</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Dealership Profile</div></div>
+          <div class="config-grid">
+            <div class="config-group config-full">
+              <div class="config-label">Dealership Name</div>
+              <input class="config-input" value="Maple Ridge Auto Group" />
+            </div>
+            <div class="config-group config-full">
+              <div class="config-label">Primary Phone (Voxten Number)</div>
+              <input class="config-input" value="+1 (431) 447-5417" readonly style="color:var(--text2)" />
+            </div>
+            <div class="config-group">
+              <div class="config-label">Service Hours — Weekdays</div>
+              <input class="config-input" value="7:30 AM – 8:00 PM" />
+            </div>
+            <div class="config-group">
+              <div class="config-label">Service Hours — Weekend</div>
+              <input class="config-input" value="8:00 AM – 6:00 PM" />
+            </div>
+            <div class="config-group config-full">
+              <div class="config-label">Escalation Email(s)</div>
+              <input class="config-input" value="service@mapleridgeauto.ca, gm@mapleridgeauto.ca" />
+            </div>
+          </div>
+          <div class="save-bar">
+            <div class="save-note">Changes apply to live agents immediately</div>
+            <button class="btn btn-primary">Save</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Integrations</div></div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title" style="display:flex;align-items:center;gap:8px">
+                PBS Systems DMS
+                <span class="pill success" style="font-size:10px">● Connected</span>
+              </div>
+              <div class="toggle-desc">Repair order sync · Last pull: 2 min ago</div>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title" style="display:flex;align-items:center;gap:8px">
+                Tekion DMS
+                <span class="pill neutral" style="font-size:10px">Not connected</span>
+              </div>
+              <div class="toggle-desc">Connect to sync ROs from Tekion</div>
+            </div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px;flex-shrink:0;margin-left:12px">Connect</button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title" style="display:flex;align-items:center;gap:8px">
+                Gmail Escalations
+                <span class="pill success" style="font-size:10px">● Connected</span>
+              </div>
+              <div class="toggle-desc">Escalation emails sent via connected Gmail</div>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title" style="display:flex;align-items:center;gap:8px">
+                Twilio SMS
+                <span class="pill neutral" style="font-size:10px">Not connected</span>
+              </div>
+              <div class="toggle-desc">Enable SMS follow-ups and confirmations</div>
+            </div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px;flex-shrink:0;margin-left:12px">Connect</button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title" style="display:flex;align-items:center;gap:8px">
+                Reynolds & Reynolds
+                <span class="pill neutral" style="font-size:10px">Coming soon</span>
+              </div>
+              <div class="toggle-desc">DMS integration in development</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const titles = {
+    dashboard: ['Dashboard', 'Today · April 28, 2026'],
+    repairs: ['Repair Orders', '14 active · 7 ready to call'],
+    calls: ['Call Logs', 'All inbound & outbound calls'],
+    escalations: ['Escalations', '3 records needing attention'],
+    agent: ['Voice Agent', 'Configure your AI agents'],
+    knowledge: ['Knowledge Base', 'Manage agent FAQ responses'],
+    billing: ['Usage & Billing', 'April 2026 · Growth Plan'],
+    settings: ['Settings', 'Dealership profile & integrations'],
+  };
+
+  function showSection(name, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    document.getElementById('section-' + name).classList.remove('fade-in');
+    void document.getElementById('section-' + name).offsetWidth;
+    document.getElementById('section-' + name).classList.add('fade-in');
+    el.classList.add('active');
+    document.getElementById('page-title').textContent = titles[name][0];
+    document.getElementById('page-subtitle').textContent = titles[name][1];
+    closeNotifDropdown();
+  }
+
+  // ── NOTIFICATION DROPDOWN ──
+  function toggleNotifDropdown() {
+    const d = document.getElementById('notifDropdown');
+    d.classList.toggle('open');
+  }
+  function closeNotifDropdown() {
+    const d = document.getElementById('notifDropdown');
+    if (d) d.classList.remove('open');
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.notif-bell')) closeNotifDropdown();
+  });
+
+  // ── COUNTER ANIMATIONS ──
+  function animateCounters() {
+    document.querySelectorAll('.counter-anim').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const duration = 900;
+      const steps = duration / 16;
+      const step = target / steps;
+      let current = 0;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.floor(current);
+        if (current >= target) clearInterval(timer);
+      }, 16);
+    });
+  }
+
+  // ── LIVE CALL TIMERS ──
+  let t1 = 42, t2 = 78;
+  function formatTime(s) {
+    return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  setInterval(() => {
+    t1++; t2++;
+    const e1 = document.getElementById('timer1');
+    const e2 = document.getElementById('timer2');
+    if (e1) e1.textContent = formatTime(t1);
+    if (e2) e2.textContent = formatTime(t2);
+  }, 1000);
+
+  // ── EXPANDABLE CALL ROWS ──
+  function toggleCallDetail(row) {
+    const detail = row.nextElementSibling;
+    if (!detail || !detail.classList.contains('call-row-detail')) return;
+    const isOpen = detail.classList.contains('open');
+    document.querySelectorAll('.call-row-detail.open').forEach(d => {
+      d.classList.remove('open');
+      if (d.previousElementSibling) d.previousElementSibling.classList.remove('expanded');
+    });
+    if (!isOpen) {
+      detail.classList.add('open');
+      row.classList.add('expanded');
+    }
+  }
+
+  // ── RO ROW HIGHLIGHT ──
+  function toggleRODetail(row) {
+    row.style.transition = 'background 0.15s';
+    row.style.background = 'rgba(0,210,255,0.06)';
+    setTimeout(() => { row.style.background = ''; }, 300);
+  }
+
+  // ── RANGE PICKER ──
+  document.querySelectorAll('.range-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.closest('.range-picker').querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── INIT ──
+  window.addEventListener('load', () => {
+    setTimeout(animateCounters, 200);
+  });
+</script>
+</body>
+</html>
